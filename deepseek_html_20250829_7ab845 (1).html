@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verdadero o Falso: Electricidad y Arduino</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #4a69bd;
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #e74c3c;
+            margin: 20px 0 15px;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #4a69bd;
+        }
+        
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .quiz-container {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            background: #eef2f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .option {
+            padding: 12px 25px;
+            background: #f8f9fa;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-align: center;
+            flex: 1;
+            max-width: 150px;
+        }
+        
+        .option:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .true-option {
+            border-color: #2ecc71;
+        }
+        
+        .false-option {
+            border-color: #e74c3c;
+        }
+        
+        .true-option:hover {
+            background: #2ecc71;
+        }
+        
+        .false-option:hover {
+            background: #e74c3c;
+        }
+        
+        .selected-true {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .selected-false {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .correct {
+            border: 2px solid #2ecc71;
+            background: #d4f7e6;
+        }
+        
+        .incorrect {
+            border: 2px solid #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fff;
+            display: none;
+            border-left: 4px solid #3498db;
+        }
+        
+        .explanation-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .explanation-title i {
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+        
+        .technical-details {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border-left: 3px solid #3498db;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .score-board {
+            text-align: center;
+            padding: 20px;
+            background: #4a69bd;
+            color: white;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #reset-btn {
+            background: #e74c3c;
+        }
+        
+        #reset-btn:hover {
+            background: #c0392b;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .completion-message {
+            text-align: center;
+            padding: 30px;
+            background: #2ecc71;
+            color: white;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .completion-message h2 {
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #2ecc71;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                flex-direction: column;
+            }
+            
+            .option {
+                max-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Verdadero o Falso</h1>
+            <p>Electricidad y Arduino - Pon a prueba tus conocimientos</p>
+        </header>
+        
+        <div class="instructions">
+            <h2>Instrucciones</h2>
+            <p>1. Lee cada afirmación cuidadosamente.</p>
+            <p>2. Selecciona "Verdadero" si crees que la afirmación es correcta o "Falso" si crees que es incorrecta.</p>
+            <p>3. Recibirás retroalimentación inmediata con una explicación técnica detallada.</p>
+            <p>4. Completa todas las preguntas y revisa tu puntuación final.</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="quiz-container" id="quiz-container">
+            <!-- Preguntas se generarán con JavaScript -->
+        </div>
+        
+        <div class="score-board">
+            <p>Puntuación: <span id="score">0</span> de <span id="total-questions">10</span></p>
+        </div>
+        
+        <div class="controls">
+            <button id="check-btn">Comprobar Respuestas</button>
+            <button id="reset-btn">Reiniciar Actividad</button>
+        </div>
+        
+        <div class="completion-message" id="completion-message">
+            <h2>¡Felicidades!</h2>
+            <p>Has completado la actividad. Revisa tus resultados y las explicaciones técnicas.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Preguntas de verdadero o falso
+            const questions = [
+                {
+                    question: "La corriente eléctrica es el flujo de carga eléctrica a través de un conductor.",
+                    answer: true,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-check-circle"></i> Verdadero - Explicación Técnica</div>
+                        <p>La corriente eléctrica (I) se define como la tasa de flujo de carga eléctrica (Q) a través de una sección transversal de un conductor. Matemáticamente se expresa como I = dQ/dt, medida en amperios (A), donde 1 A = 1 culombio/segundo.</p>
+                        <div class="technical-details">
+                            <strong>Fórmula:</strong> I = ΔQ / Δt<br>
+                            <strong>Donde:</strong> I = Corriente (A), Q = Carga (C), t = Tiempo (s)<br>
+                            <strong>En conductores:</strong> Los electrones de valencia se mueven con velocidad de deriva (v_d) bajo la influencia de un campo eléctrico.
+                        </div>
+                    `
+                },
+                {
+                    question: "La unidad de medida de la corriente eléctrica son los Voltios (V).",
+                    answer: false,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-times-circle"></i> Falso - Explicación Técnica</div>
+                        <p>La unidad de medida de la corriente eléctrica es el amperio (A), nombrada en honor al físico André-Marie Ampère. El voltio (V) es la unidad del Sistema Internacional para el potencial eléctrico, la fuerza electromotriz y la tensión eléctrica.</p>
+                        <div class="technical-details">
+                            <strong>Amperio (A):</strong> Unidad base SI para corriente eléctrica<br>
+                            <strong>Definición actual:</strong> 1 A es el flujo de 6.241509074×10¹⁸ electrones por segundo<br>
+                            <strong>Voltio (V):</strong> Unidad de potencial eléctrico → 1 V = 1 J/C = 1 kg·m²/(s³·A)
+                        </div>
+                    `
+                },
+                {
+                    question: "Según la Ley de Ohm, el voltaje se calcula como V = I * R.",
+                    answer: true,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-check-circle"></i> Verdadero - Explicación Técnica</div>
+                        <p>La Ley de Ohm establece que la diferencia de potencial (V) entre dos puntos de un conductor es directamente proporcional a la corriente (I) que fluye through it, siendo la constante de proporcionalidad la resistencia (R).</p>
+                        <div class="technical-details">
+                            <strong>Fórmula:</strong> V = I × R<br>
+                            <strong>Donde:</strong> V = Diferencia de potencial (V), I = Corriente (A), R = Resistencia (Ω)<br>
+                            <strong>Para materiales óhmicos:</strong> La relación es lineal y la resistencia permanece constante con cambios de voltaje o corriente.
+                        </div>
+                    `
+                },
+                {
+                    question: "El instrumento utilizado para medir el voltaje se llama amperímetro.",
+                    answer: false,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-times-circle"></i> Falso - Explicación Técnica</div>
+                        <p>El instrumento para medir voltaje o diferencia de potencial es el voltímetro. El amperímetro se utiliza para medir corriente eléctrica. Ambos instrumentos se conectan de forma diferente en los circuitos: el voltímetro en paralelo y el amperímetro en serie.</p>
+                        <div class="technical-details">
+                            <strong>Voltímetro:</strong> Se conecta en paralelo con el componente a medir, tiene alta resistencia interna<br>
+                            <strong>Amperímetro:</strong> Se conecta en serie en el circuito, tiene baja resistencia interna<br>
+                            <strong>Multímetro:</strong> Instrumento que combina ambas funciones y puede medir también resistencia
+                        </div>
+                    `
+                },
+                {
+                    question: "La corriente continua (CC) tiene un flujo unidireccional de carga.",
+                    answer: true,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-check-circle"></i> Verdadero - Explicación Técnica</div>
+                        <p>La corriente continua (CC o DC) mantiene una polaridad constante y un flujo unidireccional de carga. La magnitud de la corriente puede ser constante (como en baterías) o variable (como en fuentes conmutadas), pero la dirección del flujo de electrones no cambia.</p>
+                        <div class="technical-details">
+                            <strong>Características CC:</strong> Polaridad constante, flujo unidireccional<br>
+                            <strong>Fuentes típicas:</strong> Baterías, células fotovoltaicas, fuentes de alimentación CC<br>
+                            <strong>Ecuación:</strong> I(t) = constante (para CC pura) o I(t) ≠ constante pero con dirección fija
+                        </div>
+                    `
+                },
+                {
+                    question: "La resistencia eléctrica es la oposición al flujo de corriente en un circuito.",
+                    answer: true,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-check-circle"></i> Verdadero - Explicación Técnica</div>
+                        <p>La resistencia eléctrica (R) es una propiedad de los materiales que se opone al flujo de corriente, convirtiendo energía eléctrica en energía térmica (efecto Joule). Depende de la resistividad del material (ρ), la longitud (L) y el área transversal (A).</p>
+                        <div class="technical-details">
+                            <strong>Fórmula:</strong> R = ρ × L / A<br>
+                            <strong>Donde:</strong> R = Resistencia (Ω), ρ = Resistividad (Ω·m), L = Longitud (m), A = Área (m²)<br>
+                            <strong>Efecto de temperatura:</strong> R = R₀ [1 + α(T - T₀)] donde α es el coeficiente de temperatura
+                        </div>
+                    `
+                },
+                {
+                    question: "El módulo L298N se utiliza para comunicación Bluetooth.",
+                    answer: false,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-times-circle"></i> Falso - Explicación Técnica</div>
+                        <p>El L298N es un driver o controlador de motores de doble puente H, no un módulo de comunicación. Permite controlar la dirección y velocidad de motores DC y bipolares. Para comunicación Bluetooth se utilizan módulos como el HC-05 o HC-06.</p>
+                        <div class="technical-details">
+                            <strong>L298N:</strong> Driver de motores con capacidad de hasta 46V y 2A por canal<br>
+                            <strong>Características:</strong> Control de dirección y velocidad mediante señales PWM<br>
+                            <strong>HC-06:</strong> Módulo Bluetooth serie para comunicación inalámbrica, funciona con protocolo SPP
+                        </div>
+                    `
+                },
+                {
+                    question: "El módulo HC-06 permite la comunicación Bluetooth con Arduino.",
+                    answer: true,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-check-circle"></i> Verdadero - Explicación Técnica</div>
+                        <p>El módulo HC-06 es un módulo Bluetooth serie que permite la comunicación inalámbrica entre microcontroladores como Arduino y dispositivos Bluetooth. Opera como esclavo (slave) y se comunica mediante protocolo serie UART a 3.3V.</p>
+                        <div class="technical-details">
+                            <strong>Protocolo:</strong> Bluetooth 2.0 + EDR, clase 2<br>
+                            <strong>Voltaje de operación:</strong> 3.3V DC (requiere adaptador de nivel para Arduino 5V)<br>
+                            <strong>Comunicación:</strong> UART serial a 9600 baudios por defecto (configurable)<br>
+                            <strong>Rango:</strong> Aproximadamente 10 metros en espacio libre
+                        </div>
+                    `
+                },
+                {
+                    question: "PWM significa Power Wireless Module en el contexto de Arduino.",
+                    answer: false,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-times-circle"></i> Falso - Explicación Técnica</div>
+                        <p>PWM significa Pulse Width Modulation (Modulación por Ancho de Pulso). Es una técnica para controlar la cantidad de energía entregada a un dispositivo sin perder energía en forma de calor, variando el ciclo de trabajo (duty cycle) de una señal cuadrada.</p>
+                        <div class="technical-details">
+                            <strong>Principio:</strong> Control de potencia mediante variación del duty cycle<br>
+                            <strong>Fórmula duty cycle:</strong> D = (T_on / T) × 100%<br>
+                            <strong>En Arduino:</strong> Los pines con PWM (~) generan señal aproximada de 490 Hz o 980 Hz<br>
+                            <strong>Aplicaciones:</strong> Control de velocidad de motores, intensidad luminosa de LEDs, generación de señales analógicas
+                        </div>
+                    `
+                },
+                {
+                    question: "Los pines analógicos A0-A5 de Arduino se utilizan para lectura analógica.",
+                    answer: true,
+                    explanation: `
+                        <div class="explanation-title"><i class="fas fa-check-circle"></i> Verdadero - Explicación Técnica</div>
+                        <p>Los pines analógicos A0-A5 en Arduino están conectados a un conversor analógico-digital (ADC) de 10 bits, que permite leer valores de voltaje entre 0V y el voltaje de referencia (generalmente 5V), convirtiéndolos en valores digitales entre 0 y 1023.</p>
+                        <div class="technical-details">
+                            <strong>Resolución:</strong> ADC de 10 bits → 2¹⁰ = 1024 valores posibles (0-1023)<br>
+                            <strong>Precisión:</strong> 4.9 mV por unidad (con Vref = 5V)<br>
+                            <strong>Función Arduino:</strong> analogRead(pin) devuelve valor entero entre 0 y 1023<br>
+                            <strong>Voltaje calculado:</strong> V = (valor_leído × Vref) / 1024
+                        </div>
+                    `
+                }
+            ];
+            
+            let userAnswers = new Array(questions.length).fill(null);
+            let score = 0;
+            
+            // Inicializar el juego
+            function initGame() {
+                displayQuestions();
+                setupEventListeners();
+                updateProgress();
+            }
+            
+            // Mostrar las preguntas
+            function displayQuestions() {
+                const quizContainer = document.getElementById('quiz-container');
+                quizContainer.innerHTML = '';
+                
+                questions.forEach((q, index) => {
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'question';
+                    questionElement.id = `question-${index}`;
+                    
+                    const questionText = document.createElement('div');
+                    questionText.className = 'question-text';
+                    questionText.textContent = `${index + 1}. ${q.question}`;
+                    
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'options';
+                    
+                    const trueOption = document.createElement('div');
+                    trueOption.className = 'option true-option';
+                    trueOption.textContent = 'Verdadero';
+                    trueOption.dataset.index = index;
+                    trueOption.dataset.value = true;
+                    
+                    const falseOption = document.createElement('div');
+                    falseOption.className = 'option false-option';
+                    falseOption.textContent = 'Falso';
+                    falseOption.dataset.index = index;
+                    falseOption.dataset.value = false;
+                    
+                    optionsDiv.appendChild(trueOption);
+                    optionsDiv.appendChild(falseOption);
+                    
+                    const explanation = document.createElement('div');
+                    explanation.className = 'explanation';
+                    explanation.id = `explanation-${index}`;
+                    explanation.innerHTML = q.explanation;
+                    
+                    questionElement.appendChild(questionText);
+                    questionElement.appendChild(optionsDiv);
+                    questionElement.appendChild(explanation);
+                    
+                    quizContainer.appendChild(questionElement);
+                });
+            }
+            
+            // Configurar event listeners
+            function setupEventListeners() {
+                // Opciones de verdadero/falso
+                const options = document.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.addEventListener('click', function() {
+                        const index = parseInt(this.dataset.index);
+                        const value = this.dataset.value === 'true';
+                        
+                        // Guardar la respuesta del usuario
+                        userAnswers[index] = value;
+                        
+                        // Quitar selección previa en esta pregunta
+                        const questionDiv = document.getElementById(`question-${index}`);
+                        const optionsInQuestion = questionDiv.querySelectorAll('.option');
+                        optionsInQuestion.forEach(opt => {
+                            opt.classList.remove('selected-true', 'selected-false');
+                        });
+                        
+                        // Marcar la opción seleccionada
+                        if (value) {
+                            this.classList.add('selected-true');
+                        } else {
+                            this.classList.add('selected-false');
+                        }
+                        
+                        updateProgress();
+                    });
+                });
+                
+                // Botones
+                document.getElementById('check-btn').addEventListener('click', checkAnswers);
+                document.getElementById('reset-btn').addEventListener('click', resetGame);
+            }
+            
+            // Comprobar respuestas
+            function checkAnswers() {
+                score = 0;
+                
+                questions.forEach((q, index) => {
+                    const userAnswer = userAnswers[index];
+                    const questionDiv = document.getElementById(`question-${index}`);
+                    const explanation = document.getElementById(`explanation-${index}`);
+                    
+                    if (userAnswer !== null) {
+                        if (userAnswer === q.answer) {
+                            score++;
+                            questionDiv.classList.add('correct');
+                            questionDiv.classList.remove('incorrect');
+                        } else {
+                            questionDiv.classList.add('incorrect');
+                            questionDiv.classList.remove('correct');
+                        }
+                        
+                        // Mostrar explicación
+                        explanation.style.display = 'block';
+                    }
+                });
+                
+                // Actualizar puntuación
+                document.getElementById('score').textContent = score;
+                document.getElementById('total-questions').textContent = questions.length;
+                
+                // Mostrar mensaje de completado
+                if (userAnswers.every(answer => answer !== null)) {
+                    document.getElementById('completion-message').style.display = 'block';
+                }
+            }
+            
+            // Actualizar barra de progreso
+            function updateProgress() {
+                const answeredCount = userAnswers.filter(answer => answer !== null).length;
+                const progressPercentage = (answeredCount / questions.length) * 100;
+                document.getElementById('progress').style.width = `${progressPercentage}%`;
+            }
+            
+            // Reiniciar el juego
+            function resetGame() {
+                userAnswers = new Array(questions.length).fill(null);
+                score = 0;
+                
+                // Reiniciar estilos de preguntas
+                const questionsDivs = document.querySelectorAll('.question');
+                questionsDivs.forEach(div => {
+                    div.classList.remove('correct', 'incorrect');
+                });
+                
+                // Reiniciar selecciones de opciones
+                const options = document.querySelectorAll('.option');
+                options.forEach(opt => {
+                    opt.classList.remove('selected-true', 'selected-false');
+                });
+                
+                // Ocultar explicaciones
+                const explanations = document.querySelectorAll('.explanation');
+                explanations.forEach(exp => {
+                    exp.style.display = 'none';
+                });
+                
+                // Reiniciar puntuación
+                document.getElementById('score').textContent = '0';
+                
+                // Ocultar mensaje de completado
+                document.getElementById('completion-message').style.display = 'none';
+                
+                updateProgress();
+            }
+            
+            // Inicializar el juego
+            initGame();
+        });
+    </script>
+</body>
+</html>
